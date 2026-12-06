@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { ChartColumn, Check, CirclePlus, Dumbbell, Flame, House, Mic, Pause, Play, Rocket, SkipForward, User } from "lucide-react";
 
@@ -255,25 +255,34 @@ export function SessionScreen({ active, excluded = true }: ScreenProps & { exclu
   );
 }
 
-/** A figure doing glute bridges, drawn with SMIL so it costs nothing on the main thread */
-function BridgeFigure() {
-  const ref = useRef<SVGSVGElement>(null);
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
-  // SMIL ignores prefers-reduced-motion, so pause it by hand
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) ref.current?.pauseAnimations();
-  }, []);
+function subscribeMotionPreference(onChange: () => void) {
+  const query = window.matchMedia(reducedMotionQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/** Keep a static figure until the browser confirms that animation is welcome. */
+function BridgeFigure({ active }: ScreenProps) {
+  const allowMotion = useSyncExternalStore(
+    subscribeMotionPreference,
+    () => !window.matchMedia(reducedMotionQuery).matches,
+    () => false,
+  );
 
   const down = "44,74 96,74 128,50 150,78";
   const up = "44,74 96,52 130,46 150,78";
   const spline = "0.45 0 0.55 1;0.45 0 0.55 1";
 
   return (
-    <svg ref={ref} viewBox="0 0 190 96" aria-hidden="true" className="w-full">
+    <svg viewBox="0 0 190 96" aria-hidden="true" className="w-full">
       <ellipse cx="96" cy="82" rx="82" ry="5" className="fill-black/10" />
       <circle cx="32" cy="70" r="8" className="fill-figure-hair" />
       <polyline points={down} fill="none" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" className="stroke-figure-shirt">
-        <animate attributeName="points" values={`${down};${up};${down}`} dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines={spline} />
+        {active && allowMotion && (
+          <animate attributeName="points" values={`${down};${up};${down}`} dur="2.6s" repeatCount="indefinite" calcMode="spline" keySplines={spline} />
+        )}
       </polyline>
       <polyline points="44,74 76,80" fill="none" strokeWidth="7" strokeLinecap="round" className="stroke-figure-skin" />
       <circle cx="150" cy="78" r="4" className="fill-figure-shoe" />
@@ -289,7 +298,7 @@ export function WorkoutScreen({ active }: ScreenProps) {
     <Screen active={active}>
       <div className="flex flex-1 flex-col items-center px-[5cqw] pt-[6cqw] pb-[8cqw]">
         <div className="flex aspect-[4/3] w-full items-end overflow-hidden rounded-[5cqw] border border-app-border/60 bg-white px-[5cqw] pb-[4cqw]">
-          <BridgeFigure />
+          <BridgeFigure active={active} />
         </div>
 
         <span className="mt-[6cqw] rounded-full border border-app-primary/70 bg-app-card px-[5cqw] py-[1.6cqw] text-[3.2cqw] font-semibold tracking-[0.2em] text-app-primary-light uppercase">
