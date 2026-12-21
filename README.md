@@ -190,6 +190,10 @@ Keyframes are `--animate-*` tokens in `globals.css`. Wrap content in `<Reveal>` 
 
 ### Getting Started
 
+Prerequisites:
+- **Node.js**: `22.22.2+` (22.x), `24.15.0+` (24.x) or `26+`, matching `engines` in `package.json` (required by jsdom in the test suite)
+- **npm**: `v9` or higher
+
 ```bash
 npm install
 npm run dev
@@ -205,6 +209,8 @@ npm run test:coverage   # with coverage; fails below 90% (same as CI)
 ```
 
 Coverage is measured on the whole code base: every file under `src/` (pages, layouts, components, hooks, config and i18n). The only exclusions are type declaration files (`*.d.ts`), listed with their reason in [`vitest.config.mts`](vitest.config.mts). Components are rendered with React Testing Library in jsdom inside the real English and Hindi catalogs; browser APIs jsdom lacks (IntersectionObserver, ResizeObserver, matchMedia, WebGL) and the Next.js router are mocked in [`tests/setup.ts`](tests/setup.ts) and [`tests/utils/`](tests/utils/). Property tests use [fast-check](https://fast-check.dev).
+
+**Tests are required for new code:** a new or changed page, component, hook or helper must add or update tests in `tests/`. Render components with React Testing Library inside the real catalogs (`renderWithIntl` in `tests/utils/intl.tsx`) and assert behaviour: text, links, ARIA state and interactions, in both languages where the text differs. Prefer fast-check property tests for functions and components with many input combinations. Any new coverage exclusion goes in `vitest.config.mts` with its reason.
 
 ### Building for Production (Static Export)
 
@@ -224,18 +230,26 @@ This writes the static site to `./out`. Pushing to `main` builds and deploys it 
 
 ---
 
+## 📋 Code Style & Architecture
+
+- **Next.js 16 App Router:** Use React Server Components by default. Use `"use client"` only for interactive stateful components.
+- **Tailwind CSS v4:** Use the semantic theme tokens (`bg-background-primary`, `text-foreground-primary`, `text-highlight`, …) and the shared recipes in `src/components/ui/styles.ts`. Avoid ad-hoc inline `dark:` classes and raw hex colours.
+- **Motion:** Keep animations on `transform`/`opacity`, gate them with `motion-safe:`, and pause work that is off screen. See the *Motion & Performance* section of [`AGENTS.md`](AGENTS.md).
+- **Internationalization (i18n):** User-visible strings belong in both `src/messages/en.json` and `src/messages/hi.json`. Use navigation helpers from `src/i18n/navigation.ts`.
+- **Accurate content:** Claims about the app must match the app repository's README and privacy policy.
+- **Branding:** Follow [`public/brand/Brand.md`](public/brand/Brand.md).
+- **Zero TODOs Policy:** Ensure all code, documentation, and metadata files contain no remaining `TODO` placeholders.
+
+---
+
 ## 🤝 Contributing
 
-We welcome contributions of all kinds! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md), then:
+Please follow AOSSIE's [Contribution Guidelines](CONTRIBUTING.md). For this repository:
 
-1. Fork the repository and create your feature branch (`git checkout -b feature/AmazingFeature`).
-2. Ensure code quality (CI runs the same checks):
-   - `npm run lint`
-   - `npm run test:coverage`
-   - `npm run build`
-3. Commit your changes with a sign-off (`git commit -s -m 'feat: add some AmazingFeature'`).
-4. Push your branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request for review.
+- Before opening a PR, run `npm run lint`, `npm run test:coverage` and `npm run build` (CI runs the same checks; the build also type-checks translation keys).
+- Check both themes and both languages: switch dark/light and English/हिन्दी in the dock, and try a phone-width viewport.
+- Sign off your commits (`git commit -s`) to adhere to our [`DCO.md`](DCO.md).
+- Discuss the project in the [#MoveYourBody channel](https://discord.com/channels/1022871757289422898/1500966300782956634) of the [AOSSIE Discord server](https://discord.gg/hjUhu33uAn).
 
 To contribute to the app itself, visit [AOSSIE-Org/MoveYourBody](https://github.com/AOSSIE-Org/MoveYourBody).
 
