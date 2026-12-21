@@ -10,7 +10,7 @@ We welcome contributions of all kinds! Whether you are fixing a bug, adding a fe
 
 If you have questions, feedback, or want to discuss ideas before building:
 - **AOSSIE Discord Server:** [https://discord.gg/hjUhu33uAn](https://discord.gg/hjUhu33uAn)
-- **MoveYourBody channel:** [#MoveYourBody on the Stability Nexus Discord](https://discord.com/channels/1022871757289422898/1500966300782956634)
+- **MoveYourBody channel:** [#MoveYourBody on the AOSSIE Discord](https://discord.com/channels/1022871757289422898/1500966300782956634)
 
 ---
 
