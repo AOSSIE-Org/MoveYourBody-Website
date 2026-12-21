@@ -1,14 +1,10 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { act, screen } from '@testing-library/react';
 import { FeedbackScreen, OnboardingScreen, SessionScreen, UnderstandScreen, WorkoutScreen } from '@/components/mockups/AppScreens';
 import { setReducedMotion } from '../utils/browser';
 import { locales, messages, renderWithIntl } from '../utils/intl';
 
 const root = (container: HTMLElement) => container.querySelector('[data-active]')!;
-
-afterEach(() => {
-  delete (SVGSVGElement.prototype as Partial<SVGSVGElement>).pauseAnimations;
-});
 
 describe('App screen mockups', () => {
   it.each([OnboardingScreen, UnderstandScreen, SessionScreen, WorkoutScreen, FeedbackScreen])(
@@ -56,15 +52,19 @@ describe('App screen mockups', () => {
     expect(screen.queryByText(t.excluded)).toBeNull();
   });
 
-  it('pauses the exercise figure animation for reduced motion', () => {
-    const pause = vi.fn();
-    SVGSVGElement.prototype.pauseAnimations = pause;
-    renderWithIntl(<WorkoutScreen active />);
-    expect(pause).not.toHaveBeenCalled();
-    setReducedMotion(true);
-    renderWithIntl(<WorkoutScreen active />);
-    expect(pause).toHaveBeenCalledTimes(1);
-    expect(screen.getAllByText(messages('en').Exercises.gluteBridge).length).toBeGreaterThan(0);
+  it('keeps the active exercise figure still when reduced motion changes', () => {
+    const { container, rerender } = renderWithIntl(<WorkoutScreen active />);
+    const animation = () => container.querySelector('animate');
+    expect(animation()).not.toBeNull();
+
+    act(() => setReducedMotion(true));
+    expect(animation()).toBeNull();
+    expect(screen.getByText(messages('en').Exercises.gluteBridge)).toBeDefined();
+
+    act(() => setReducedMotion(false));
+    expect(animation()).not.toBeNull();
+    rerender(<WorkoutScreen />);
+    expect(animation()).toBeNull();
   });
 
   it('fills the sixth intensity bar only once the feedback screen is active', () => {
